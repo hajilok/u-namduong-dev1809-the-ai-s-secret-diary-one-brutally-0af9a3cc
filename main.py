@@ -4,19 +4,21 @@ from pathlib import Path
 import os
 
 DIARY_LINE = (
-    "Across two years of his sent mail, my boss has written every harsh message himself "
-    "and only opened my chat to sound grateful, sorry, or interested in someone's weekend."
+    "Across 4,218 sent emails, my boss wrote every harsh one unassisted "
+    "and only prompted me to sound grateful, sorry, or interested in someone's weekend."
 )
 
 
 def validate_entry(text: str) -> bytes:
     """Enforce the make.fun gate and single-sentence discipline before writing."""
-    if not text or not text.strip():
-        raise ValueError("Entry must not be empty or whitespace only.")
+    if not text or not text.strip() or text != text.strip():
+        raise ValueError("Entry must be non-empty without leading or trailing whitespace.")
     if "\n" in text or "\r" in text:
         raise ValueError("Entry must be a single line with no newline characters.")
     if not (1 <= len(text) <= 280):
         raise ValueError(f"Entry length {len(text)} outside 1..280 character gate.")
+    if text.count(".") != 1 or not text.endswith(".") or ";" in text or ":" in text:
+        raise ValueError("Entry must be strictly one clean sentence ending with a period.")
     return text.encode("utf-8")
 
 
